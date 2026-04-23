@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30-Day Upper Body & Physique Challenge Tracker</title>
+  <style>
+    :root{
+      --bg:#eef1f4;
+      --card:#ffffff;
+      --text:#1d1f23;
+      --muted:#6b7280;
+      --line:#d1d5db;
+      --head:#4b5563;
+      --accent:#111827;
+      --done:#d1fae5;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+
+    .wrap{
+      max-width:760px;
+      margin:0 auto;
+      padding:16px 12px 40px;
+    }
+
+    .hero{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px 16px;
+      box-shadow:0 4px 16px rgba(0,0,0,.05);
+      margin-bottom:14px;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+
+    h1{
+      font-size:1.35rem;
+      line-height:1.2;
+      margin:0 0 8px;
+      text-align:center;
+    }
+
+    .sub{
+      margin:0;
+      text-align:center;
+      color:var(--muted);
+      font-size:.95rem;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    button{
+      border:none;
+      border-radius:12px;
+      padding:12px 14px;
+      font-size:.95rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .primary{background:var(--accent); color:#fff;}
+    .secondary{background:#e5e7eb; color:#111827;}
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin:14px 0 6px;
+    }
+
+    .stat{
+      background:#f9fafb;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+      text-align:center;
+    }
+
+    .stat .num{
+      font-size:1.15rem;
+      font-weight:700;
+    }
+
+    .days{
+      display:grid;
+      gap:12px;
+    }
+
+    .day-card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+      box-shadow:0 4px 16px rgba(0,0,0,.04);
+    }
+
+    .day-card.completed{
+      background:linear-gradient(180deg, #ffffff 0%, var(--done) 100%);
+    }
+
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:8px;
+    }
+
+    .day-title{
+      font-size:1.05rem;
+      font-weight:700;
+      margin:0;
+    }
+
+    .badge{
+      font-size:.8rem;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#f3f4f6;
+      white-space:nowrap;
+    }
+
+    .workout{
+      margin:8px 0 12px;
+      color:#111827;
+      font-size:.96rem;
+    }
+
+    .checks{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px 12px;
+    }
+
+    label{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fafafa;
+      font-size:.93rem;
+    }
+
+    input[type="checkbox"]{
+      width:18px;
+      height:18px;
+      accent-color:#111827;
+      margin:0;
+      flex:0 0 auto;
+    }
+
+    .footer-note{
+      margin-top:16px;
+      text-align:center;
+      color:var(--muted);
+      font-size:.85rem;
+    }
+
+    @media (max-width: 520px){
+      .toolbar, .stats, .checks{
+        grid-template-columns:1fr;
+      }
+
+      h1{
+        font-size:1.15rem;
+      }
+
+      .wrap{
+        padding:10px 10px 30px;
+      }
+
+      .day-card{
+        padding:12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Detailed 30-Day Upper Body & Physique Challenge Tracker</h1>
+      <p class="sub">Phone-friendly daily tracker with tick boxes and auto-save in your browser.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="num" id="daysDone">0 / 30</div>
+          <div>Days completed</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="habitTicks">0</div>
+          <div>Total habit ticks</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="completionRate">0%</div>
+          <div>Progress</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="primary" onclick="expandAll()">Open all days</button>
+        <button class="secondary" onclick="resetTracker()">Reset tracker</button>
+      </div>
+    </section>
+
+    <main class="days" id="days"></main>
+
+    <p class="footer-note">Tip: save this file on your phone and open it in your browser. Your ticks stay saved on that device.</p>
+  </div>
+
+  <script>
+    const plans = [
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk/Jog, Plank, Leg Raises, Mountain Climbers",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk, Stretching, Posture Practice",
+      "Rest / Light Walking",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk/Jog, Plank, Leg Raises, Mountain Climbers",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk, Stretching, Posture Practice",
+      "Rest / Light Walking",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk/Jog, Plank, Leg Raises, Mountain Climbers",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk, Stretching, Posture Practice",
+      "Rest / Light Walking",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk/Jog, Plank, Leg Raises, Mountain Climbers",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit",
+      "20-30 min Walk, Stretching, Posture Practice",
+      "Rest / Light Walking",
+      "Incline Push-ups, Pike Push-ups, Chair Dips, Arm Circles, Plank",
+      "Squats, Lunges, Glute Bridges, Wall Sit"
+    ];
+
+    const habits = ["Done", "Water", "Protein", "Activity", "Posture"];
+    const storageKey = "upper_body_tracker_v1";
+    const daysEl = document.getElementById("days");
+
+    function getState(){
+      return JSON.parse(localStorage.getItem(storageKey) || "{}");
+    }
+
+    function setState(state){
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function render(){
+      const state = getState();
+      daysEl.innerHTML = "";
+
+      plans.forEach((plan, index) => {
+        const day = index + 1;
+        const dayKey = `day${day}`;
+        const checks = state[dayKey] || {};
+
+        const completed = habits.every(h => checks[h] === true);
+
+        const card = document.createElement("section");
+        card.className = "day-card" + (completed ? " completed" : "");
+
+        const title = document.createElement("div");
+        title.className = "top";
+        title.innerHTML = `
+          <h2 class="day-title">Day ${day}</h2>
+          <span class="badge">${completed ? "Complete" : "In progress"}</span>
+        `;
+
+        const workout = document.createElement("p");
+        workout.className = "workout";
+        workout.innerHTML = `<strong>Workout Plan:</strong> ${plan}`;
+
+        const checksWrap = document.createElement("div");
+        checksWrap.className = "checks";
+
+        habits.forEach(habit => {
+          const id = `${dayKey}_${habit}`;
+          const label = document.createElement("label");
+          label.innerHTML = `
+            <input type="checkbox" id="${id}" ${checks[habit] ? "checked" : ""}>
+            <span>${habit}</span>
+          `;
+          checksWrap.appendChild(label);
+
+          label.querySelector("input").addEventListener("change", (e) => {
+            const latest = getState();
+            if(!latest[dayKey]) latest[dayKey] = {};
+            latest[dayKey][habit] = e.target.checked;
+            setState(latest);
+            render();
+          });
+        });
+
+        card.appendChild(title);
+        card.appendChild(workout);
+        card.appendChild(checksWrap);
+        daysEl.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    function updateStats(){
+      const state = getState();
+      let daysDone = 0;
+      let habitTicks = 0;
+
+      for(let i = 1; i <= plans.length; i++){
+        const checks = state[`day${i}`] || {};
+        const tickCount = habits.filter(h => checks[h] === true).length;
+        habitTicks += tickCount;
+        if(tickCount === habits.length) daysDone++;
+      }
+
+      const percent = Math.round((daysDone / plans.length) * 100);
+
+      document.getElementById("daysDone").textContent = `${daysDone} / ${plans.length}`;
+      document.getElementById("habitTicks").textContent = habitTicks;
+      document.getElementById("completionRate").textContent = `${percent}%`;
+    }
+
+    function resetTracker(){
+      const ok = confirm("Reset all ticks for all 30 days?");
+      if(!ok) return;
+      localStorage.removeItem(storageKey);
+      render();
+    }
+
+    function expandAll(){
+      window.scrollTo({top: document.querySelector(".hero").offsetHeight, behavior: "smooth"});
+    }
+
+    render();
+  </script>
+</body>
+</html>
